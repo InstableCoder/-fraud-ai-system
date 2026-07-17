@@ -12,9 +12,17 @@ backend/
   feature_engineering.py user baselines + correlation features
   risk_model.py          IsolationForest + rule engine, blended score
   app.py                 FastAPI POST /score endpoint
+frontend/
+  src/                   React dashboard — live stream + interactive simulator
 pitch/
   build_deck.js          generates the pitch deck (needs pptxgenjs)
 ```
+
+## Live demo
+
+**Dashboard:** https://instablecoder.github.io/-fraud-ai-system/
+
+Runs entirely in the browser — live event stream, attack injection, and a "Try It Yourself" panel that uses the same rule weights as the Python engine. Pushes to `main` auto-deploy via GitHub Pages.
 
 ## How scoring works
 
@@ -77,4 +85,12 @@ Response:
 
 ## Dashboard
 
-There's sample scored data in `backend/data/dashboard_sample.json` for demoing a live stream UI. Point your frontend at `POST /score` to wire it up to the real model.
+The React dashboard lives in `frontend/`. Run it locally:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+There's also sample scored data in `backend/data/dashboard_sample.json`. Point the UI at `POST /score` to wire it up to the real trained model.

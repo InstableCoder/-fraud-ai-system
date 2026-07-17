@@ -8,6 +8,7 @@ venv/
 .pytest_cache/
 
 node_modules/
+frontend/dist/
 *.pptx
 
 .DS_Store
