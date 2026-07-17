@@ -43,10 +43,10 @@ function scoreEvent(ev) {
   if (feats.oddHour) { rule += RULE_WEIGHTS.oddHour; reasons.push(`Unusual login hour (${String(ev.hour).padStart(2, "0")}:00)`); }
   if (feats.manyFailedLogins) { rule += RULE_WEIGHTS.manyFailedLogins; reasons.push(`${ev.failedLogins} failed logins in last 10 min`); }
   if (feats.vpn) { rule += RULE_WEIGHTS.vpn; reasons.push("VPN / proxy detected"); }
-  if (feats.amountOutlier) { rule += RULE_WEIGHTS.amountOutlier; reasons.push(`Amount unusual for this user (z=${ev.zscore.toFixed(1)})`); }
-  if (feats.rapidFire) { rule += RULE_WEIGHTS.rapidFire; reasons.push("Transaction fired seconds after the previous one"); }
-  if (feats.stealthPattern) { rule += RULE_WEIGHTS.stealthPattern; reasons.push("Small amount paired with high-risk telemetry"); }
-  if (feats.newDeviceNewBeneficiary) { rule += RULE_WEIGHTS.newDeviceNewBeneficiary; reasons.push("New device and new beneficiary in the same event"); }
+  if (feats.amountOutlier) { rule += RULE_WEIGHTS.amountOutlier; reasons.push(`Amount is a statistical outlier (z=${ev.zscore.toFixed(1)})`); }
+  if (feats.rapidFire) { rule += RULE_WEIGHTS.rapidFire; reasons.push("Fired seconds after previous transaction"); }
+  if (feats.stealthPattern) { rule += RULE_WEIGHTS.stealthPattern; reasons.push("Small 'under-the-radar' amount + high-risk telemetry"); }
+  if (feats.newDeviceNewBeneficiary) { rule += RULE_WEIGHTS.newDeviceNewBeneficiary; reasons.push("New device AND new beneficiary together"); }
   rule = Math.min(rule, 100);
 
   // lightweight stand-in for the IsolationForest anomaly score: a smooth
