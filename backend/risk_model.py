@@ -97,6 +97,11 @@ class FraudRiskEngine:
 def reason_codes(row) -> list:
     """Plain-English flags for the analyst reviewing a hold."""
     reasons = []
+    if row.get("country_mismatch") and not row.get("is_high_risk_country"):
+        home = row.get("home_country", "?")
+        reasons.append(
+            f"Login from {row['ip_country']} — this user is usually in {home}"
+        )
     if row["is_high_risk_country"]:
         reasons.append(f"Login from high-risk country ({row['ip_country']})")
     if row["impossible_travel"]:
@@ -122,6 +127,13 @@ def reason_codes(row) -> list:
     return reasons or ["No significant risk signals"]
 
 
+DASHBOARD_COLUMNS = [
+    "event_id", "user_id", "timestamp", "ip_address", "ip_country", "is_vpn",
+    "device_id", "failed_logins_10min", "geo_velocity_kmph", "amount",
+    "beneficiary_id", "is_new_beneficiary", "risk_score", "risk_level", "action",
+]
+
+
 if __name__ == "__main__":
     df = pd.read_csv("data/events.csv")
     engine = FraudRiskEngine()
@@ -133,9 +145,14 @@ if __name__ == "__main__":
         "data/scored_events.csv", index=False
     )
 
+    sample = scored.sort_values("risk_score", ascending=False).head(25)
+    sample[DASHBOARD_COLUMNS + ["reasons"]].to_json(
+        "data/dashboard_sample.json", orient="records", indent=2
+    )
+
     caught = ((scored["label"] == 1) & (scored["risk_score"] >= 50)).sum()
     total_fraud = (scored["label"] == 1).sum()
     false_alarms = ((scored["label"] == 0) & (scored["risk_score"] >= 50)).sum()
     print(f"Detected {caught}/{total_fraud} injected fraud events at risk_score >= 50")
     print(f"False alarms on legit events: {false_alarms}/{(scored['label']==0).sum()}")
-    print("Sample high-risk rows written to data/scored_events.csv")
+    print("Wrote data/scored_events.csv and data/dashboard_sample.json")

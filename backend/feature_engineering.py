@@ -30,6 +30,7 @@ def engineer_features(df: pd.DataFrame, profiles: dict) -> pd.DataFrame:
         high_risk_country = row["ip_country"] in HIGH_RISK_COUNTRIES
 
         return pd.Series({
+            "home_country": p["home_country"],
             "is_high_risk_country": high_risk_country,
             "country_mismatch": row["ip_country"] != p["home_country"],
             "device_unknown": unknown_device,
