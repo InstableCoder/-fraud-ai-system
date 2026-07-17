@@ -22,7 +22,18 @@ pitch/
 
 **Dashboard:** https://instablecoder.github.io/-fraud-ai-system/
 
-Runs entirely in the browser — live event stream, attack injection, and a "Try It Yourself" panel that uses the same rule weights as the Python engine. Pushes to `main` auto-deploy via GitHub Pages.
+Runs entirely in the browser — live event stream, attack injection, and a "Try It Yourself" panel that uses the same rule weights as the Python engine.
+
+### Fix GitHub Pages 404 (one-time setup)
+
+If the link above shows **404**, enable Pages on the repo:
+
+1. Open **https://github.com/InstableCoder/-fraud-ai-system/settings/pages**
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**
+3. Set **Branch** to `gh-pages` and folder to **`/ (root)`**
+4. Click **Save** — the site goes live in ~1 minute after the next deploy
+
+Pushes to `main` auto-build and publish via the **Deploy dashboard to GitHub Pages** workflow.
 
 ## How scoring works
 
