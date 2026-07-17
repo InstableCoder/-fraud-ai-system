@@ -1,0 +1,80 @@
+# AI Fraud Correlation Engine
+
+Fraud detection that looks at **network/device telemetry** and **transaction behaviour** together, not just transfer amount. Each event gets a risk score from 0–100 plus a short list of reasons an analyst can actually read.
+
+Built for FinSpark '26 — Problem Statement 2 (Cybersecurity track).
+
+## What's in here
+
+```
+backend/
+  generate_data.py       synthetic events -> data/events.csv
+  feature_engineering.py user baselines + correlation features
+  risk_model.py          IsolationForest + rule engine, blended score
+  app.py                 FastAPI POST /score endpoint
+pitch/
+  build_deck.js          generates the pitch deck (needs pptxgenjs)
+```
+
+## How scoring works
+
+We run two layers and blend them:
+
+| Layer | Good at | On its own |
+|---|---|---|
+| Rules (55%) | Known bad combos — risky country, impossible travel, VPN + new device, small amount + bad telemetry | Misses novel attack shapes |
+| IsolationForest (45%) | Anything statistically weird, even if we never wrote a rule for it | Hard to explain without the rule layer |
+
+Rules give you the "why". The ML layer catches things nobody thought to write down yet.
+
+## Run it
+
+```bash
+cd backend
+pip install -r requirements.txt
+python generate_data.py      # 1800 legit + 60 injected fraud rows
+python risk_model.py         # trains, writes data/scored_events.csv
+uvicorn app:app --reload --port 8000
+```
+
+On the synthetic set: **60/60** injected fraud caught at `risk_score >= 50`, ~**1%** false alarms on legit traffic.
+
+## Example — the Jaipur / Russia case
+
+```json
+POST /score
+{
+  "user_id": "user_004",
+  "timestamp": "2026-07-15T03:14:00",
+  "ip_address": "5.188.10.2", "ip_country": "RU", "is_vpn": true,
+  "device_id": "dev-unknown-8123", "failed_logins_10min": 4,
+  "geo_velocity_kmph": 3400,
+  "amount": 4200, "beneficiary_id": "benef_010",
+  "is_new_beneficiary": true, "time_since_last_txn_sec": 40
+}
+```
+
+Response:
+
+```json
+{
+  "risk_score": 94.2,
+  "risk_level": "CRITICAL",
+  "action": "BLOCK_AND_FREEZE",
+  "reasons": [
+    "Login from high-risk country (RU)",
+    "Impossible travel speed (3400 km/h since last login)",
+    "Unrecognised device fingerprint",
+    "Unusual login hour (03:00)",
+    "4 failed logins in last 10 min",
+    "VPN / proxy detected",
+    "Small amount paired with high-risk telemetry"
+  ]
+}
+```
+
+₹4,200 alone wouldn't trip a transaction-only rule. The telemetry correlation does.
+
+## Dashboard
+
+There's sample scored data in `backend/data/dashboard_sample.json` for demoing a live stream UI. Point your frontend at `POST /score` to wire it up to the real model.
